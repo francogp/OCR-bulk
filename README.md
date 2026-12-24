@@ -15,7 +15,7 @@ Ambas configuraciones usan `build.dockerfile_inline` (Compose Spec ≥ 2.17) y o
 | [compose.watcher-rtx4060-8gb.yaml](compose.watcher-rtx4060-8gb.yaml) | RTX 4060 Laptop | 8 GB | `vllm` (`0.65` + `--enforce-eager`) + `torch` vía `mineru-api` | `flash`, `basic`, `standard` | WebUI en `7860` + carpeta vigilada automática (`mineru-watcher`) en 8 GB |
 | [compose.watcher-rtx3090-24gb.yaml](compose.watcher-rtx3090-24gb.yaml) | RTX 3090 | 24 GB | `vllm` (`0.70`, CUDA Graphs activos) + `torch` vía `mineru-api` | `flash`, `basic`, `standard`, `advanced` | WebUI en `7860` + carpeta vigilada automática (`mineru-watcher`) en 24 GB |
 
-> **Nota sobre tiempos y disco del primer build:** La primera compilación descarga la imagen base (~8–10 GB), instala `mineru[torch]>=4.0,<5` y pre-descarga los modelos de Hugging Face dentro de la imagen (`MINERU_MODEL_SOURCE=local`). Calculá **10–25 minutos** y **25–30 GB libres** la primera vez; los reinicios posteriores son instantáneos.
+> **Nota sobre tiempos y disco del primer build:** La primera compilación descarga la imagen base `vllm/vllm-openai:v0.35.0` (Python 3.14, CUDA `13.2.1` y `libgl1` incluido), instala `mineru[torch,webui]>=4.0,<5` (**MinerU `4.5.0`**) y pre-descarga los modelos de Hugging Face (`MinerU-4.5_models_torch` + `MinerU2.5-Pro-2605-1.2B`) dentro de la imagen (`MINERU_MODEL_SOURCE=local`). Calculá **15–20 minutos** la primera vez; los reinicios posteriores son instantáneos.
 
 ---
 
@@ -29,8 +29,8 @@ nvidia-smi
 ```
 
 Mirá la esquina superior derecha (`CUDA Version: ...`):
-- **CUDA 13.0 o superior:** Dejá `FROM vllm/vllm-openai:v0.21.0` tal como está.
-- **CUDA 12.x (por ejemplo `12.8` o `12.9`):** En el YAML correspondiente, comentá `FROM vllm/vllm-openai:v0.21.0` y descomentá `# FROM vllm/vllm-openai:v0.21.0-cu129` antes de compilar.
+- La imagen base **`vllm/vllm-openai:v0.35.0`** incluye **CUDA `13.2.1`**, compatible con drivers que reporten **CUDA 13.2 o superior** (en esta notebook: `13.5`).
+- Si tu equipo tiene un driver más antiguo (CUDA `12.x`), actualizá el driver NVIDIA antes de compilar.
 
 ### 2. Soporte de GPU en Docker
 - **Linux (servidor con RTX 3090):**
@@ -85,7 +85,7 @@ Tenés scripts listos para levantar y apagar todo el stack leyendo los parámetr
    - [compose.rtx4060-8gb.yaml](compose.rtx4060-8gb.yaml) en la notebook con RTX 4060 (solo WebUI),
    - [compose.watcher-rtx3090-24gb.yaml](compose.watcher-rtx3090-24gb.yaml) en la PC con RTX 3090 (**WebUI + carpeta vigilada**), o
    - [compose.watcher-rtx4060-8gb.yaml](compose.watcher-rtx4060-8gb.yaml) en la notebook con RTX 4060 (**WebUI + carpeta vigilada**).
-4. Si necesitás cambiar la base a `cu129` o ajustar `device_ids` (en caso de tener múltiples GPUs NVIDIA, consultá `nvidia-smi -L`), editalo ahí mismo.
+4. Si necesitás ajustar `device_ids` (en caso de tener múltiples GPUs NVIDIA, consultá `nvidia-smi -L`), editalo ahí mismo.
 5. Hacé clic en **Build & Deploy** y esperá a que finalice la construcción y el contenedor `mineru-webui` (y `mineru-vlm` en la configuración de 8 GB) quede en estado **Healthy**.
 6. Abrí en tu navegador `http://<IP-DEL-EQUIPO>:7860`.
 
@@ -138,7 +138,7 @@ docker logs -f mineru-watcher
 ## Solución de problemas frecuentes
 
 - **Error de versión de driver / CUDA al iniciar el contenedor:**
-  Verificá `nvidia-smi`. Si tu CUDA Version es `12.x`, cambiá la imagen base dentro de `dockerfile_inline` a `vllm/vllm-openai:v0.21.0-cu129` y volvé a hacer **Build & Deploy**.
+  Verificá `nvidia-smi`. La imagen base `vllm/vllm-openai:v0.35.0` requiere un driver NVIDIA compatible con CUDA `13.2.1`+. Actualizá el driver del host si es anterior.
 - **Error `could not select device driver "nvidia"`:**
   En Linux falta instalar/configurar `nvidia-container-toolkit` o reiniciar el daemon de Docker.
 - **Falta de memoria (OOM) en la laptop de 8 GB:**
