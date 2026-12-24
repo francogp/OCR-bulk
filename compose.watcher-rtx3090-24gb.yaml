@@ -13,17 +13,10 @@ services:
     build:
       context: .
       dockerfile_inline: |
-        # Imagen base oficial vLLM 0.21.0 con CUDA 13.0 (Compute Capability 7.0 a 12.1; RTX 3090 = 8.6).
-        # IMPORTANTE: Si `nvidia-smi` muestra CUDA Version 12.x, comentá la línea siguiente y descomentá cu129:
-        FROM vllm/vllm-openai:v0.21.0
-        # FROM vllm/vllm-openai:v0.21.0-cu129
+        # Imagen base oficial vLLM 0.35.0 con Python 3.14, CUDA 13.2.1 y libgl1 incluido (RTX 3090 = 8.6).
+        FROM vllm/vllm-openai:v0.35.0
 
-        RUN apt-get update && \
-            apt-get install -y libgl1 && \
-            apt-get clean && \
-            rm -rf /var/lib/apt/lists/*
-
-        RUN python3 -m pip install -U 'mineru[torch]>=4.0,<5' 'transformers>=5.10.1,<5.23.0' --break-system-packages && \
+        RUN python3 -m pip install -U 'mineru[torch,webui]>=4.0,<5' --break-system-packages && \
             python3 -m pip cache purge
 
         ENV MINERU_MODEL_SMALL_BACKEND=torch \
