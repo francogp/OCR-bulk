@@ -7,7 +7,7 @@ services:
   mineru-vlm:
     image: mineru:4-vllm
     container_name: mineru-vlm
-    restart: unless-stopped
+    restart: "no"
     build:
       context: .
       dockerfile_inline: |
@@ -61,7 +61,7 @@ services:
     image: mineru:4-vllm
     pull_policy: never
     container_name: mineru-webui
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       mineru-vlm:
         condition: service_healthy

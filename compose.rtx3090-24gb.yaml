@@ -6,7 +6,7 @@ services:
   mineru-webui:
     image: mineru:4-vllm
     container_name: mineru-webui
-    restart: unless-stopped
+    restart: "no"
     build:
       context: .
       dockerfile_inline: |

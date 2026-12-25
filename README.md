@@ -44,6 +44,8 @@ Mirá la esquina superior derecha (`CUDA Version: ...`):
 
 Tenés scripts listos para levantar y apagar todo el stack leyendo los parámetros desde [.env](.env) (si no existe, se crea automáticamente desde [.env.example](.env.example)):
 
+> **Sin arranque automático:** todos los Compose usan `restart: "no"` para que el stack no se levante solo al iniciar Docker Desktop, reiniciar la PC o volver de un corte de luz (evita reservar VRAM y RAM sin intervención manual). Iniciá siempre de forma explícita con `start.bat` / `./start.sh`.
+
 ### Windows
 - **Iniciar (o doble clic desde el Explorador):**
   ```bat
